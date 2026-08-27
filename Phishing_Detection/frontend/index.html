@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI | Advanced Phishing Detection & Intelligence</title>
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <span>Phish<span class="gradient-text">Guard AI</span></span>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" id="nav-btn-email" onclick="switchTab('email')">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                    <span>Email Analyzer</span>
+                </button>
+                <button class="nav-item" id="nav-btn-url" onclick="switchTab('url')">
+                    <i class="fa-solid fa-link"></i>
+                    <span>URL Analyzer</span>
+                </button>
+                <button class="nav-item" id="nav-btn-reputation" onclick="switchTab('reputation')">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>Domain Reputation</span>
+                </button>
+                <button class="nav-item" id="nav-btn-model" onclick="switchTab('model')">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>Model Insights</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="pulse-dot green"></span>
+                    <span>System Active</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            
+            <!-- Tab: Email Analyzer -->
+            <section class="tab-content active" id="tab-email">
+                <header class="tab-header">
+                    <h1>Email Phishing Classifier</h1>
+                    <p>Analyze email content and header logs using NLP and machine learning heuristics.</p>
+                </header>
+
+                <div class="analyzer-grid">
+                    <!-- Left: Input Controls -->
+                    <div class="glass-card input-card">
+                        <h2>Analyze Raw Email</h2>
+                        <div class="form-group">
+                            <label for="email-body">Email Body / Content</label>
+                            <textarea id="email-body" placeholder="Paste the text content of the email here..." rows="10"></textarea>
+                        </div>
+                        <div class="samples-row">
+                            <button class="btn-sample" onclick="loadSample('email', 'phishing')">Phishing Template</button>
+                            <button class="btn-sample" onclick="loadSample('email', 'safe')">Safe Template</button>
+                        </div>
+                        <div class="accordion-header" onclick="toggleAccordion('headers-section')">
+                            <span><i class="fa-solid fa-code"></i> Advanced: Paste Email Headers (Optional)</span>
+                            <i class="fa-solid fa-chevron-down toggle-icon" id="headers-icon"></i>
+                        </div>
+                        <div class="accordion-content form-group" id="headers-section">
+                            <textarea id="email-headers" placeholder="From: info@paypa1-support.com&#10;Return-Path: bouncing@hackerdomain.net&#10;Authentication-Results: spf=fail..." rows="5"></textarea>
+                        </div>
+                        <button class="btn btn-primary btn-glow" id="btn-analyze-email" onclick="analyzeEmail()">
+                            <i class="fa-solid fa-magnifying-glass"></i> Analyze Email
+                        </button>
+                    </div>
+
+                    <!-- Right: Results Card (Initially empty/placeholder) -->
+                    <div class="glass-card results-card" id="email-results-placeholder">
+                        <div class="placeholder-content">
+                            <i class="fa-solid fa-envelope-open-text large-icon"></i>
+                            <h3>Awaiting Analysis</h3>
+                            <p>Enter email details on the left and trigger analysis to review threat scores, highlighted keywords, and header integrity audits.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card results-card hidden" id="email-results-container">
+                        <div class="results-header">
+                            <h2>Analysis Report</h2>
+                            <span class="badge threat-badge" id="email-threat-badge">Safe</span>
+                        </div>
+
+                        <!-- Score Panel -->
+                        <div class="scores-row">
+                            <div class="score-dial-container">
+                                <div class="progress-ring-wrapper">
+                                    <svg class="progress-ring" width="120" height="120">
+                                        <circle class="progress-ring__background" stroke="#251f47" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                        <circle class="progress-ring__circle" id="email-risk-ring" stroke="url(#gradient-red)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                        <defs>
+                                            <linearGradient id="gradient-red" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#ff4b5c" />
+                                                <stop offset="100%" stop-color="#f62e8e" />
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                    <div class="progress-ring-text">
+                                        <span class="score-val" id="email-risk-score">0%</span>
+                                        <span class="score-lbl">Risk Score</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="metrics-summary">
+                                <div class="metric-item">
+                                    <span class="metric-label">ML Confidence Score</span>
+                                    <span class="metric-value" id="email-ml-prob">0.0%</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Suspicious Links</span>
+                                    <span class="metric-value" id="email-link-count">0</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Header Alerts</span>
+                                    <span class="metric-value" id="email-header-alerts-count">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Highlighted Text Section -->
+                        <div class="results-section">
+                            <h3>Keyword & Intent Highlighting</h3>
+                            <p class="section-desc">Color-coded markers indicate phishing features. Hover for classification details.</p>
+                            <div class="highlighted-email-body" id="highlighted-body-display">
+                                <!-- Dynamic filled text -->
+                            </div>
+                            <div class="legend-row">
+                                <span class="legend-item"><span class="legend-dot urgency"></span> Urgency / Fear</span>
+                                <span class="legend-item"><span class="legend-dot financial"></span> Financial / Reward</span>
+                                <span class="legend-item"><span class="legend-dot credentials"></span> Credentials / Verification</span>
+                            </div>
+                        </div>
+
+                        <!-- Headers Audit Alerts -->
+                        <div class="results-section hidden" id="header-alerts-section">
+                            <h3>Header Security Audits</h3>
+                            <div class="alerts-list" id="header-alerts-list">
+                                <!-- Dynamic alert entries -->
+                            </div>
+                        </div>
+
+                        <!-- Found Links Details -->
+                        <div class="results-section hidden" id="email-links-section">
+                            <h3>Links Extracted</h3>
+                            <div class="links-list" id="email-links-list">
+                                <!-- Dynamic links -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: URL Analyzer -->
+            <section class="tab-content" id="tab-url">
+                <header class="tab-header">
+                    <h1>URL Safety Inspector</h1>
+                    <p>Analyze links and domain strings using lexical feature models, typosquatting calculations, and spoof flags.</p>
+                </header>
+
+                <div class="analyzer-grid">
+                    <!-- Left: URL Input -->
+                    <div class="glass-card input-card">
+                        <h2>Analyze Link Address</h2>
+                        <div class="form-group">
+                            <label for="url-input">Target URL</label>
+                            <div class="url-input-wrapper">
+                                <i class="fa-solid fa-link input-prefix-icon"></i>
+                                <input type="text" id="url-input" placeholder="e.g. login-paypal-accounts.xyz/verify-identity" />
+                            </div>
+                        </div>
+                        <div class="samples-row">
+                            <button class="btn-sample" onclick="loadSample('url', 'phishing')">Phishing Link</button>
+                            <button class="btn-sample" onclick="loadSample('url', 'safe')">Safe Link</button>
+                        </div>
+                        <button class="btn btn-primary btn-glow" id="btn-analyze-url" onclick="analyzeURL()">
+                            <i class="fa-solid fa-bolt"></i> Inspect URL
+                        </button>
+                    </div>
+
+                    <!-- Right: Results -->
+                    <div class="glass-card results-card" id="url-results-placeholder">
+                        <div class="placeholder-content">
+                            <i class="fa-solid fa-link-slash large-icon"></i>
+                            <h3>Awaiting Inspection</h3>
+                            <p>Submit a URL on the left to extract its lexical properties, evaluate ML risk probabilities, and verify lookalike domains.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card results-card hidden" id="url-results-container">
+                        <div class="results-header">
+                            <h2>URL Threat Report</h2>
+                            <span class="badge threat-badge" id="url-threat-badge">Safe</span>
+                        </div>
+
+                        <!-- Score Panel -->
+                        <div class="scores-row">
+                            <div class="score-dial-container">
+                                <div class="progress-ring-wrapper">
+                                    <svg class="progress-ring" width="120" height="120">
+                                        <circle class="progress-ring__background" stroke="#251f47" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                        <circle class="progress-ring__circle" id="url-risk-ring" stroke="url(#gradient-purple)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                        <defs>
+                                            <linearGradient id="gradient-purple" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#b88bf8" />
+                                                <stop offset="100%" stop-color="#8b5cf6" />
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                    <div class="progress-ring-text">
+                                        <span class="score-val" id="url-risk-score">0%</span>
+                                        <span class="score-lbl">Blended Risk</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="metrics-summary">
+                                <div class="metric-item">
+                                    <span class="metric-label">Parsed Domain</span>
+                                    <span class="metric-value text-small truncate" id="url-hostname-val">-</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Lexical ML Risk</span>
+                                    <span class="metric-value" id="url-ml-prob">0.0%</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Protocol Safety</span>
+                                    <span class="metric-value" id="url-protocol-val">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lookalike Alerts -->
+                        <div class="results-section hidden" id="url-brand-alerts-section">
+                            <h3>Brand Impersonation & Typosquatting</h3>
+                            <div class="alerts-list" id="url-brand-alerts-list">
+                                <!-- Dynamic alerts -->
+                            </div>
+                        </div>
+
+                        <!-- Lexical Features Grid -->
+                        <div class="results-section">
+                            <h3>Lexical Analytics Structure</h3>
+                            <p class="section-desc">Numerical features parsed from the structure of the link.</p>
+                            <div class="features-grid">
+                                <div class="feature-tile">
+                                    <span class="tile-val" id="feat-len">0</span>
+                                    <span class="tile-lbl">URL Length</span>
+                                </div>
+                                <div class="feature-tile">
+                                    <span class="tile-val" id="feat-host-len">0</span>
+                                    <span class="tile-lbl">Host Length</span>
+                                </div>
+                                <div class="feature-tile">
+                                    <span class="tile-val" id="feat-subdomains">0</span>
+                                    <span class="tile-lbl">Subdomains</span>
+                                </div>
+                                <div class="feature-tile">
+                                    <span class="tile-val" id="feat-dots">0</span>
+                                    <span class="tile-lbl">Dot Count</span>
+                                </div>
+                                <div class="feature-tile">
+                                    <span class="tile-val" id="feat-digits">0%</span>
+                                    <span class="tile-lbl">Digit Ratio</span>
+                                </div>
+                                <div class="feature-tile">
+                                    <span class="tile-val" id="feat-kws">0</span>
+                                    <span class="tile-lbl">Keywords</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Domain Reputation -->
+            <section class="tab-content" id="tab-reputation">
+                <header class="tab-header">
+                    <h1>Domain Reputation Check</h1>
+                    <p>Lookup domain DNS profiles, evaluate active SSL details, and compute risk flags.</p>
+                </header>
+
+                <div class="analyzer-grid">
+                    <!-- Left: Input Host -->
+                    <div class="glass-card input-card">
+                        <h2>Domain Lookup</h2>
+                        <div class="form-group">
+                            <label for="rep-input">Domain Name / Hostname</label>
+                            <div class="url-input-wrapper">
+                                <i class="fa-solid fa-globe input-prefix-icon"></i>
+                                <input type="text" id="rep-input" placeholder="e.g. google.com, suspicious-portal.cc" />
+                            </div>
+                        </div>
+                        <div class="samples-row">
+                            <button class="btn-sample" onclick="loadSample('reputation', 'phishing')">Untrusted Domain</button>
+                            <button class="btn-sample" onclick="loadSample('reputation', 'safe')">Safe Domain</button>
+                        </div>
+                        <button class="btn btn-primary btn-glow" id="btn-analyze-reputation" onclick="analyzeReputation()">
+                            <i class="fa-solid fa-search"></i> Inspect Reputation
+                        </button>
+                    </div>
+
+                    <!-- Right: Results -->
+                    <div class="glass-card results-card" id="rep-results-placeholder">
+                        <div class="placeholder-content">
+                            <i class="fa-solid fa-server large-icon"></i>
+                            <h3>Awaiting Inquiry</h3>
+                            <p>Submit a domain address on the left to verify active DNS profiles, retrieve live SSL issuers, and audit local databases.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card results-card hidden" id="rep-results-container">
+                        <div class="results-header">
+                            <h2>Reputation Score</h2>
+                            <span class="badge threat-badge" id="rep-threat-badge">Safe</span>
+                        </div>
+
+                        <!-- Score Panel -->
+                        <div class="scores-row">
+                            <div class="score-dial-container">
+                                <div class="progress-ring-wrapper">
+                                    <svg class="progress-ring" width="120" height="120">
+                                        <circle class="progress-ring__background" stroke="#251f47" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                        <circle class="progress-ring__circle" id="rep-risk-ring" stroke="url(#gradient-blue)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                        <defs>
+                                            <linearGradient id="gradient-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#3b82f6" />
+                                                <stop offset="100%" stop-color="#06b6d4" />
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                    <div class="progress-ring-text">
+                                        <span class="score-val" id="rep-risk-score">0</span>
+                                        <span class="score-lbl">Rep Score</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="metrics-summary">
+                                <div class="metric-item">
+                                    <span class="metric-label">IP Address</span>
+                                    <span class="metric-value text-small" id="rep-ip-val">Unresolved</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">SSL certificate</span>
+                                    <span class="metric-value text-small" id="rep-ssl-status">-</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">SSL Issuer</span>
+                                    <span class="metric-value text-small" id="rep-ssl-issuer">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Audit Factors -->
+                        <div class="results-section">
+                            <h3>Reputation Scoring Factors</h3>
+                            <ul class="checklist" id="rep-factors-list">
+                                <!-- Dynamic factors -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Model Insights -->
+            <section class="tab-content" id="tab-model">
+                <header class="tab-header">
+                    <h1>Machine Learning Models & Statistics</h1>
+                    <p>Monitor pipeline training runs, accuracy, features weight, and retrain ML pipelines.</p>
+                </header>
+
+                <div class="model-dashboard-grid">
+                    <!-- Left: Metrics Cards -->
+                    <div class="glass-card">
+                        <h2>Email Classification Model (NLP Naive Bayes)</h2>
+                        <div class="model-stats-row">
+                            <div class="stat-card">
+                                <span class="stat-val" id="model-email-acc">-%</span>
+                                <span class="stat-lbl">Accuracy</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-val" id="model-email-prec">-%</span>
+                                <span class="stat-lbl">Precision</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-val" id="model-email-rec">-%</span>
+                                <span class="stat-lbl">Recall</span>
+                            </div>
+                        </div>
+                        <p class="model-desc">Features extracted via TF-IDF vectorization from natural language structures in simulated email content. Fits standard Naive Bayes multinomial distribution.</p>
+                    </div>
+
+                    <div class="glass-card">
+                        <h2>URL Classification Model (Random Forest)</h2>
+                        <div class="model-stats-row">
+                            <div class="stat-card">
+                                <span class="stat-val" id="model-url-acc">-%</span>
+                                <span class="stat-lbl">Accuracy</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-val" id="model-url-prec">-%</span>
+                                <span class="stat-lbl">Precision</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-val" id="model-url-rec">-%</span>
+                                <span class="stat-lbl">Recall</span>
+                            </div>
+                        </div>
+                        <p class="model-desc">Fits 100 decision trees to detect patterns in URL length, hostname entropy, subdomains, digit percentages, and presence of phishing keywords.</p>
+                    </div>
+
+                    <!-- Retrain pipeline card -->
+                    <div class="glass-card full-width-card action-card">
+                        <div class="action-card-content">
+                            <div>
+                                <h2>Pipeline Control Panel</h2>
+                                <p>Generate fresh datasets and retrain both models dynamically. This refreshes vectorizers and feature scalers in-memory.</p>
+                            </div>
+                            <div>
+                                <button class="btn btn-secondary btn-glow" id="btn-retrain" onclick="retrainModels()">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Retrain Models
+                                </button>
+                            </div>
+                        </div>
+                        <div class="retrain-log hidden" id="retrain-progress">
+                            <span class="spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+                            <span>Executing dataset generator, cleaning features, and running fit-score iterations...</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

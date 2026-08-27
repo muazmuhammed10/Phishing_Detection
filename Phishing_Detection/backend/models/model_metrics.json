@@ -1,0 +1,48 @@
+{
+    "email_model": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "confusion_matrix": [
+            [
+                240,
+                0
+            ],
+            [
+                0,
+                240
+            ]
+        ],
+        "samples": 2400
+    },
+    "url_model": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "confusion_matrix": [
+            [
+                300,
+                0
+            ],
+            [
+                0,
+                300
+            ]
+        ],
+        "feature_importances": {
+            "url_length": 0.07414988463057955,
+            "hostname_length": 0.22339118340794217,
+            "path_length": 0.04098493169392064,
+            "query_length": 0.002050881179904777,
+            "dot_count": 0.12952481783318825,
+            "hyphen_count": 0.06469493873302289,
+            "subdomain_count": 0.06481826781276012,
+            "digit_ratio": 0.06962264915146966,
+            "has_at": 1.187245328760837e-07,
+            "is_ip": 0.020410459487489825,
+            "keyword_count": 0.30483837251512874,
+            "symbol_count": 0.0055134948300604135
+        },
+        "samples": 3000
+    }
+}
